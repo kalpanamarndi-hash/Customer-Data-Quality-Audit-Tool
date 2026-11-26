@@ -1,0 +1,26 @@
+[
+  {
+    "customer_id": "201",
+    "name": "Sneha",
+    "email": "sneha@gmail.com",
+    "phone": "9876500021",
+    "status": "Active",
+    "registration_date": "2026-01-15"
+  },
+  {
+    "customer_id": "202",
+    "name": "Karan",
+    "email": "karan@gmail.com",
+    "phone": "9876500022",
+    "status": "Active",
+    "registration_date": "2026-02-20"
+  },
+  {
+    "customer_id": "203",
+    "name": "Meena",
+    "email": "",
+    "phone": "12345",
+    "status": "Unknown",
+    "registration_date": "wrongdate"
+  }
+]
