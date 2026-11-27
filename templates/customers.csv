@@ -1,0 +1,6 @@
+customer_id,name,email,phone,status
+1,Ravi,ravi@gmail.com,9876543210,Active
+2,Priya,priya@gmail.com,9876543211,Active
+3,Amit,amit@gmail.com,9876543212,Inactive
+4,Neha,,9876543213,Active
+5,Ravi,ravi@gmail.com,9876543210,Active

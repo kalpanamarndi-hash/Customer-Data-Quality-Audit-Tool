@@ -1,0 +1,2 @@
+row_reference,customer_id,name,email,phone,status,registration_date
+3,203,Meena,,12345,Unknown,wrongdate

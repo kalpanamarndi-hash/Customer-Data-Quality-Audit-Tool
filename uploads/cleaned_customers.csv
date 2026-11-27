@@ -1,0 +1,4 @@
+customer_id,name,email,phone,status,registration_date
+201,Sneha,sneha@gmail.com,9876500021,Active,2026-01-15
+202,Karan,karan@gmail.com,9876500022,Active,2026-02-20
+203,Meena,,12345,Unknown,wrongdate
