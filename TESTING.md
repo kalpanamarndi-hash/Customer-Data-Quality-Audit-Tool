@@ -34,12 +34,38 @@ No.| Test Scenario| Expected Result| Actual Result| Status
 
 4. Testing Summary
 
-The application was tested using CSV and JSON files containing valid and invalid customer records.
+The application was tested using both CSV and JSON files.
 
-The tests covered file uploads, missing fields, email and phone validation, duplicate detection, date and status validation, issue reporting, exports and original file preservation.
+The tests covered data validation, duplicate detection, text normalization, issue reporting, and data export.
+
+All seven download options were successfully tested with both CSV and JSON files:
+
+- Cleaned Customers CSV
+- Issues Report
+- Duplicate Report
+- Missing Fields Report
+- Invalid Email Report
+- Invalid Phone Report
+- Invalid Date and Status Report
+
+CSV Test Results:
+
+- Valid Records: 2
+- Invalid Records: 3
+- Duplicate Records: 1
+- Quality Score: 40%
+
+JSON Test Results:
+
+- Valid Records: 2
+- Invalid Records: 1
+- Duplicate Records: 0
+- Quality Score: 66.67%
 
 5. Conclusion
 
-The tested application successfully performs the main customer data auditing operations.
+The Customer Data Quality Audit Tool successfully performs the tested customer data auditing operations using CSV and JSON files.
 
-Further testing and verification will be performed for the remaining requirements before final project submission.
+The application successfully supports file uploads, data validation, audit results, and all seven report download options.
+
+The project is ready for final review and submission.
