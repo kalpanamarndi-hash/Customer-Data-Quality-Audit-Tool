@@ -314,6 +314,46 @@
     </div>
 
 </div>
+<div class="section">
+    <h2>Corrected Copy Review & Approval</h2>
+
+    <p>
+        Review the proposed corrected customer data before approval.
+        Your original uploaded file will remain unchanged.
+    </p>
+
+    {% if proposed_records %}
+    <h3>Proposed Corrected Records</h3>
+
+    <table>
+        <thead>
+            <tr>
+                {% for column in proposed_records[0].keys() %}
+                <th>{{ column }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for record in proposed_records %}
+            <tr>
+                {% for value in record.values() %}
+                <td>{{ value }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <form action="/approve-corrections" method="POST">
+        <button type="submit">Approve Corrected Copy</button>
+    </form>
+
+    {% else %}
+    <p>Please upload and audit a file first.</p>
+    {% endif %}
+</div>
+
 
 </body>
 </html>
