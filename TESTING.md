@@ -25,7 +25,8 @@ No.| Test Scenario| Expected Result| Actual Result| Status
 14| Original data preservation| Preserve original uploaded file| Original file found in uploads folder| Passed
 15| Audit history| Store successful audit records| Multiple uploads displayed| Passed
 16| Corrected copy approval| Download approved corrected copy| approved_customers.csv downloaded successfully from Render| Passed
-
+17| Data quality score calculation| Calculate score based on valid and invalid records| CSV: 40%, JSON: 66.67%| Passed
+18| Seven report exports| Download all seven audit reports| All seven reports downloaded successfully| Passed
 3. Test Files Used
 
 - sample_customers.csv
