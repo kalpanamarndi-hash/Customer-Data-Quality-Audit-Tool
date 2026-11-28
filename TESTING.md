@@ -24,6 +24,7 @@ No.| Test Scenario| Expected Result| Actual Result| Status
 13| Cleaned CSV export| Download cleaned CSV| Download successful| Passed
 14| Original data preservation| Preserve original uploaded file| Original file found in uploads folder| Passed
 15| Audit history| Store successful audit records| Multiple uploads displayed| Passed
+16| Corrected copy approval| Download approved corrected copy| approved_customers.csv downloaded successfully from Render| Passed
 
 3. Test Files Used
 
