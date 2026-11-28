@@ -1,6 +1,7 @@
 import os
 import re
 import sqlite3
+import shutil
 from datetime import datetime
 from werkzeug.utils import secure_filename
 import pandas as pd
@@ -108,7 +109,33 @@ def download_cleaned_file():
         download_name="cleaned_customers.csv"
     )
 
+# --------------------------------------------------
+# APPROVE CORRECTED COPY
+# --------------------------------------------------
 
+@app.route("/approve-corrections", methods=["POST"])
+def approve_corrections():
+
+    cleaned_filepath = os.path.join(
+        UPLOAD_FOLDER,
+        "cleaned_customers.csv"
+    )
+
+    approved_filepath = os.path.join(
+        UPLOAD_FOLDER,
+        "approved_customers.csv"
+    )
+
+    if not os.path.exists(cleaned_filepath):
+        return "No proposed corrected copy available. Please upload a file first."
+
+    shutil.copy2(cleaned_filepath, approved_filepath)
+
+    return send_file(
+        approved_filepath,
+        as_attachment=True,
+        download_name="approved_customers.csv"
+    )
 @app.route("/download-issues")
 def download_issues():
     filepath = os.path.join(
@@ -187,6 +214,7 @@ def home():
     message = ""
     records = []
     row_issues = []
+    proposed_records = []
     duplicate_rows = []
     total_records = 0
 
@@ -528,6 +556,8 @@ def home():
 
                 # Save cleaned copy separately
                 cleaned_df = df.copy()
+                if "phone" in cleaned_df.columns:
+                     cleaned_df["phone"] = cleaned_df["phone"].astype("string")
 
                 for column in cleaned_df.columns:
                     if cleaned_df[column].dtype == "string":
@@ -550,6 +580,10 @@ def home():
                         .astype(str)
                         .str.title()
                     )
+                    # Prepare proposed corrected records for review
+                    proposed_records = (
+                    cleaned_df.fillna("").to_dict(orient="records")
+            )
 
                 cleaned_filepath = os.path.join(
                     UPLOAD_FOLDER,
@@ -724,6 +758,7 @@ def home():
         duplicate_rows=duplicate_rows,
         message=message,
         records=records,
+        proposed_records=proposed_records,
         total_records=total_records,
         missing_emails=missing_emails,
         invalid_emails=invalid_emails,
@@ -739,7 +774,6 @@ def home():
         incomplete_records=incomplete_records,
         quality_score=quality_score
     )
-
 
 # --------------------------------------------------
 # RUN APPLICATION
