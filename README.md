@@ -141,3 +141,12 @@ Original uploaded records are not silently deleted or overwritten.
 - Project Type: Individual Python Project
 - Batch: 6:00 PM – 7:30 PM
 - Development Language: Python
+13. Project Links
+
+- Live Application: https://customer-data-quality-audit-tool.onrender.com
+- GitHub Repository: https://github.com/kalpanamarndi-hash/Customer-Data-Quality-Audit-Tool
+- Demo Video: https://drive.google.com/file/d/1jyqtO7JtjM54eF8i_zLziU_OFhW8eXft/view?usp=sharing
+
+Deployment Information
+
+The application is publicly accessible through the Render deployment link. No separate admin login is displayed on the public application page.
