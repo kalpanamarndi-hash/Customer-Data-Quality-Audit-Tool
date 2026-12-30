@@ -4,7 +4,120 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customer Data Quality Audit Tool</title>
+    <style>
+/* Professional dashboard improvements */
 
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+}
+
+h1 {
+    color: #244b8f;
+    margin-bottom: 10px;
+}
+
+h2 {
+    color: #263f68;
+    margin-bottom: 15px;
+}
+
+.upload-box {
+    background: #f8faff;
+    border: 2px dashed #8ca8d8;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.result-card {
+    background: #f0f5ff;
+    border: 1px solid #dce7fa;
+    border-radius: 10px;
+    padding: 18px;
+    transition: 0.2s;
+}
+
+.result-card:hover {
+    transform: translateY(-3px);
+}
+
+.result-card h3 {
+    font-size: 15px;
+    color: #526581;
+}
+
+.result-card h2 {
+    color: #244b8f;
+    font-size: 25px;
+}
+
+button {
+    background: #3156a3;
+    border-radius: 7px;
+    padding: 12px 20px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #1e3f80;
+}
+
+table {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th {
+    background: #e8effc;
+    color: #263f68;
+}
+
+tr:nth-child(even) {
+    background: #f8faff;
+}
+
+td, th {
+    padding: 12px;
+}
+
+.section {
+    margin-top: 35px;
+    padding: 18px;
+    background: #ffffff;
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    table {
+        min-width: 650px;
+    }
+}
+    </style>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -315,15 +428,23 @@
 
 </div>
 <div class="section">
-    <h2>Corrected Copy Review & Approval</h2>
+    <h2>Proposed Cleaned Copy — Review & Approval</h2>
 
     <p>
-        Review the proposed corrected customer data before approval.
-        Your original uploaded file will remain unchanged.
+        This is a separate copy with safe text normalisation,
+        such as trimming unnecessary spaces and standardising
+        email and status casing. The original uploaded file
+        remains unchanged.
+    </p>
+
+    <p>
+        Important: Invalid or missing values that cannot be
+        safely corrected remain unchanged and must be reviewed
+        manually. Please check the audit issues before approval.
     </p>
 
     {% if proposed_records %}
-    <h3>Proposed Corrected Records</h3>
+    <h3>Proposed Cleaned Records</h3>
 
     <table>
         <thead>
@@ -346,7 +467,7 @@
     </table>
 
     <form action="/approve-corrections" method="POST">
-        <button type="submit">Approve Corrected Copy</button>
+        <button type="submit">Approve and Download Cleaned Copy</button>
     </form>
 
     {% else %}
@@ -354,6 +475,6 @@
     {% endif %}
 </div>
 
-
+</style>
 </body>
 </html>

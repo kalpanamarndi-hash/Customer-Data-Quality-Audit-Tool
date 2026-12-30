@@ -16,6 +16,74 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 DATABASE = "customers.db"
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+# --------------------------------------------------
+# AUTOMATIC CUSTOMER COLUMN MAPPING
+# --------------------------------------------------
+
+def standardize_columns(df):
+
+    column_mapping = {
+        "customer_id": [
+            "customer_id",
+            "customer id",
+            "id",
+            "customer number"
+        ],
+        "name": [
+            "name",
+            "customer name",
+            "full name",
+            "fullname"
+        ],
+        "email": [
+            "email",
+            "email address",
+            "customer email",
+            "e-mail"
+        ],
+        "phone": [
+            "phone",
+            "phone number",
+            "mobile",
+            "mobile number",
+            "contact number"
+        ],
+        "status": [
+            "status",
+            "customer status",
+            "account status"
+        ],
+        "registration_date": [
+            "registration date",
+            "registration_date",
+            "registered date",
+            "date registered",
+            "signup date"
+        ]
+    }
+
+    rename_columns = {}
+
+    for original_column in df.columns:
+
+        normalized = re.sub(
+            r"[^a-z0-9]",
+            "",
+            str(original_column).lower()
+        )
+
+        for standard_name, aliases in column_mapping.items():
+
+            normalized_aliases = [
+                re.sub(r"[^a-z0-9]", "", alias.lower())
+                for alias in aliases
+            ]
+
+            if normalized in normalized_aliases:
+                rename_columns[original_column] = standard_name
+                break
+
+    return df.rename(columns=rename_columns)
 
 
 # --------------------------------------------------
@@ -224,6 +292,7 @@ def home():
     missing_names = 0
     missing_customer_ids = 0
     invalid_statuses = 0
+    missing_statuses = 0
     missing_phones = 0
     invalid_dates = 0
     duplicate_records = 0
@@ -260,21 +329,41 @@ def home():
 
                 # Read uploaded file
                 if original_filename.lower().endswith(".csv"):
-                    df = pd.read_csv(filepath)
+                    df = pd.read_csv(
+                        filepath,
+                        dtype=str,
+        keep_default_na=False
+                           )
                 else:
-                    df = pd.read_json(filepath)
+                   df = pd.read_json(filepath)
+                # Standardize uploaded column names
+                df = standardize_columns(df)
 
-                # Convert customer columns to text
+                # Convert customer columns to text safely
+                for column in ["customer_id", "phone"]:
+
+                    if column in df.columns:
+
+                       df[column] = df[column].apply(
+                           lambda value: (
+                               pd.NA if pd.isna(value)
+                               else str(int(value))
+                               if isinstance(value, (int, float))
+                               and float(value).is_integer()
+                               else str(value).strip()
+                           )
+                        ).astype("string")
+
+
                 for column in [
-                    "customer_id",
                     "name",
                     "email",
-                    "phone",
                     "status",
                     "registration_date"
                 ]:
-                    if column in df.columns:
-                        df[column] = df[column].astype("string")
+
+                     if column in df.columns:
+                         df[column] = df[column].astype("string")
 
                 total_records = len(df)
 
@@ -283,6 +372,7 @@ def home():
                 missing_name_mask = pd.Series(False, index=df.index)
                 missing_phone_mask = pd.Series(False, index=df.index)
                 missing_id_mask = pd.Series(False, index=df.index)
+                missing_status_mask = pd.Series(False, index=df.index)
                 invalid_email_mask = pd.Series(False, index=df.index)
                 invalid_phone_mask = pd.Series(False, index=df.index)
                 invalid_status_mask = pd.Series(False, index=df.index)
@@ -364,7 +454,7 @@ def home():
                 missing_phones = int(missing_phone_mask.sum())
                 invalid_phones = int(invalid_phone_mask.sum())
 
-                # Check allowed statuses
+                # Check missing and invalid statuses
                 if "status" in df.columns:
                     statuses = (
                         df["status"]
@@ -374,15 +464,18 @@ def home():
                         .str.title()
                     )
 
+                    missing_status_mask = statuses.eq("")
+
                     allowed_statuses = ["Active", "Inactive"]
 
                     invalid_status_mask = (
                         ~statuses.isin(allowed_statuses)
-                        & statuses.ne("")
+                        & ~missing_status_mask
                     )
                 else:
-                    invalid_status_mask[:] = True
+                    missing_status_mask[:] = True
 
+                missing_statuses = int(missing_status_mask.sum())
                 invalid_statuses = int(invalid_status_mask.sum())
 
                 # Check registration dates
@@ -438,9 +531,26 @@ def home():
                         & phone_values.duplicated(keep="first")
                     )
 
-                duplicate_mask = duplicate_email | duplicate_phone
+                    # Mask for scoring: count only repeated occurrences
+                    duplicate_mask = duplicate_email | duplicate_phone
 
-                duplicate_records = int(duplicate_mask.sum())
+                    # Mask for duplicate report: show all matching records
+                    duplicate_email_all = pd.Series(False, index=df.index)
+                    duplicate_phone_all = pd.Series(False, index=df.index)
+
+                    if "email" in df.columns:
+                        duplicate_email_all = (
+                    email_values.ne("") & email_values.duplicated(keep=False)
+                        )
+
+                    if "phone" in df.columns:
+                        duplicate_phone_all = (
+                    phone_values.ne("") & phone_values.duplicated(keep=False)
+                        )
+
+                    duplicate_review_mask = duplicate_email_all | duplicate_phone_all
+
+                    duplicate_records = int(duplicate_mask.sum())
 
                 # Calculate unique invalid records and quality score
                 invalid_record_mask = (
@@ -448,6 +558,7 @@ def home():
                     | missing_name_mask
                     | missing_phone_mask
                     | missing_id_mask
+                    | missing_status_mask
                     | invalid_email_mask
                     | invalid_phone_mask
                     | invalid_status_mask
@@ -499,7 +610,8 @@ def home():
 
                         (invalid_phone_mask.iloc[position],
                          "phone", "INVALID_PHONE", "Invalid phone"),
-
+                        (missing_status_mask.iloc[position],
+                         "status", "MISSING_STATUS", "Missing status"),
                         (invalid_status_mask.iloc[position],
                          "status", "INVALID_STATUS", "Invalid status"),
 
@@ -531,7 +643,7 @@ def home():
                         })
 
                     # Duplicate review list
-                    if duplicate_mask.iloc[position]:
+                    if duplicate_review_mask.iloc[position]:
                         duplicate_rows.append({
                             "row": position + 1,
                             "name": row.get("name", ""),
@@ -567,23 +679,39 @@ def home():
                             .str.strip()
                         )
 
+                # Standardize email addresses
                 if "email" in cleaned_df.columns:
                     cleaned_df["email"] = (
                         cleaned_df["email"]
-                        .astype(str)
+                        .astype("string")
+                        .fillna("")
+                        .str.strip()
                         .str.lower()
+                    )
+
+                # Standardize customer status
+                if "status" in cleaned_df.columns:
+                    cleaned_df["status"] = (
+                        cleaned_df["status"]
+                        .astype("string")
+                        .fillna("")
+                        .str.strip()
+                        .str.title()
                     )
 
                 if "status" in cleaned_df.columns:
                     cleaned_df["status"] = (
-                        cleaned_df["status"]
-                        .astype(str)
+        cleaned_df["status"]
+                        .astype("string")
+                        .fillna("")
+                        .str.strip()
                         .str.title()
                     )
-                    # Prepare proposed corrected records for review
-                    proposed_records = (
-                    cleaned_df.fillna("").to_dict(orient="records")
-            )
+
+                # Prepare proposed cleaned records for review
+                proposed_records = (
+                cleaned_df.fillna("").to_dict(orient="records")
+)
 
                 cleaned_filepath = os.path.join(
                     UPLOAD_FOLDER,
@@ -646,11 +774,11 @@ def home():
                     invalid_phone_mask,
                     "invalid_phone.csv"
                 )
-
                 save_category_report(
-                    invalid_date_mask | invalid_status_mask,
+                    invalid_date_mask | invalid_status_mask | missing_status_mask,
                     "invalid_date_status.csv"
                 )
+                
 
                 # Save audit information in SQLite
                 conn = sqlite3.connect(DATABASE)
@@ -775,27 +903,6 @@ def home():
         quality_score=quality_score
     )
 
-
-    proposed_filepath = os.path.join(
-        UPLOAD_FOLDER,
-        "cleaned_customers.csv"
-    )
-
-    approved_filepath = os.path.join(
-        UPLOAD_FOLDER,
-        "approved_corrected_customers.csv"
-    )
-
-    if not os.path.exists(proposed_filepath):
-        return "Please upload and audit a file first."
-
-    shutil.copy2(proposed_filepath, approved_filepath)
-
-    return send_file(
-        approved_filepath,
-        as_attachment=True,
-        download_name="approved_corrected_customers.csv"
-    )
 # --------------------------------------------------
 # RUN APPLICATION
 # --------------------------------------------------

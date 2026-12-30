@@ -1,5 +1,0 @@
-row_reference,field_name,issue_code,issue_description
-3,email,MISSING_EMAIL,Missing email
-3,phone,INVALID_PHONE,Invalid phone
-3,status,INVALID_STATUS,Invalid status
-3,registration_date,INVALID_DATE,Invalid registration date

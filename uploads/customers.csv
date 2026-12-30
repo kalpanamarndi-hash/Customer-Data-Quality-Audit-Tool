@@ -1,6 +1,0 @@
-customer_id,name,email,phone,status,registration_date
-1,Ravi,ravi@gmail.com,9876543210,Active,2026-01-10
-2,Priya,priya@gmail.com,9876543211,Active,2026-02-15
-3,Amit,amit@gmail.com,9876543212,Inactive,2026-03-20
-4,Neha,,9876543213,Active,2026-04-25
-5,Ravi,ravi@gmail.com,9876543210,Active,2026-01-10

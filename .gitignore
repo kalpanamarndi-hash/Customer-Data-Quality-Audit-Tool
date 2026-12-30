@@ -2,3 +2,8 @@
 __pycache__/
 *.pyc
 *.db
+app_recovered_backup.py
+approved_customers*.csv
+Screenshots/
+uploads/*
+!uploads/.gitkeep
