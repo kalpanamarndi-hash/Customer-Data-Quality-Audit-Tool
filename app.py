@@ -797,6 +797,15 @@ def home():
                     invalid_date_mask | invalid_status_mask | missing_status_mask,
                     "invalid_date_status.csv"
                 )
+                save_category_report(
+                    invalid_email_mask,
+                    "invalid_email.csv"
+                )
+
+                save_category_report(
+                    invalid_phone_mask,
+                    "invalid_phone.csv"
+                )
                 
 
                 # Save audit information in SQLite
