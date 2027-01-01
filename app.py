@@ -498,9 +498,19 @@ def home():
 
                 invalid_dates = int(invalid_date_mask.sum())
 
-                # Check duplicate emails
-                duplicate_email = pd.Series(False, index=df.index)
+                # --------------------------------------------------
+                # ------------------------------------------
+                # DUPLICATE EMAIL AND PHONE CHECKS
+                # ------------------------------------------
 
+                # Initialize duplicate masks
+                duplicate_email = pd.Series(False, index=df.index)
+                duplicate_phone = pd.Series(False, index=df.index)
+
+                duplicate_email_all = pd.Series(False, index=df.index)
+                duplicate_phone_all = pd.Series(False, index=df.index)
+
+                # Check duplicate emails independently
                 if "email" in df.columns:
                     email_values = (
                         df["email"]
@@ -515,9 +525,12 @@ def home():
                         & email_values.duplicated(keep="first")
                     )
 
-                # Check duplicate phones
-                duplicate_phone = pd.Series(False, index=df.index)
+                    duplicate_email_all = (
+                        email_values.ne("")
+                        & email_values.duplicated(keep=False)
+                    )
 
+                # Check duplicate phones independently
                 if "phone" in df.columns:
                     phone_values = (
                         df["phone"]
@@ -531,26 +544,20 @@ def home():
                         & phone_values.duplicated(keep="first")
                     )
 
-                    # Mask for scoring: count only repeated occurrences
-                    duplicate_mask = duplicate_email | duplicate_phone
+                    duplicate_phone_all = (
+                        phone_values.ne("")
+                        & phone_values.duplicated(keep=False)
+                    )
 
-                    # Mask for duplicate report: show all matching records
-                    duplicate_email_all = pd.Series(False, index=df.index)
-                    duplicate_phone_all = pd.Series(False, index=df.index)
+                # Count duplicate records
+                duplicate_mask = duplicate_email | duplicate_phone
 
-                    if "email" in df.columns:
-                        duplicate_email_all = (
-                    email_values.ne("") & email_values.duplicated(keep=False)
-                        )
+                # Include all matching rows in duplicate review
+                duplicate_review_mask = (
+                    duplicate_email_all | duplicate_phone_all
+                )
 
-                    if "phone" in df.columns:
-                        duplicate_phone_all = (
-                    phone_values.ne("") & phone_values.duplicated(keep=False)
-                        )
-
-                    duplicate_review_mask = duplicate_email_all | duplicate_phone_all
-
-                    duplicate_records = int(duplicate_mask.sum())
+                duplicate_records = int(duplicate_mask.sum())
 
                 # Calculate unique invalid records and quality score
                 invalid_record_mask = (
@@ -573,8 +580,10 @@ def home():
         | missing_id_mask
         | missing_email_mask
         | missing_phone_mask
+        | missing_status_mask
     ).sum()
 )
+
                 valid_records = total_records - invalid_records
 
                 if total_records > 0:
@@ -742,38 +751,48 @@ def home():
                     index=False
                 )
                 # Generate separate issue reports
-
-                def save_category_report(mask, filename):
+                def save_category_report(mask, filename, include_missing_details=False):
                     report_df = df.loc[mask].copy()
-                    report_df.insert(
-                        0,
-                        "row_reference",
-                        [
-                            i + 1
-                            for i, failed in enumerate(mask.tolist())
-                            if failed
-                        ]
-                    )
+
+                    if "row_reference" in report_df.columns:
+                        report_df.drop(columns=["row_reference"], inplace=True)
+
+                    row_references = [
+                        i + 1
+                        for i, failed in enumerate(mask.tolist())
+                        if failed
+                    ]
+                    report_df.insert(0, "row_reference", row_references)
+
+                    if include_missing_details:
+                        missing_details = []
+                        for index in report_df.index:
+                            fields = []
+                            if missing_name_mask.loc[index]:
+                                fields.append("name")
+                            if missing_id_mask.loc[index]:
+                                fields.append("customer_id")
+                            if missing_email_mask.loc[index]:
+                                fields.append("email")
+                            if missing_phone_mask.loc[index]:
+                                fields.append("phone")
+                            if missing_status_mask.loc[index]:
+                                fields.append("status")
+                            missing_details.append(", ".join(fields))
+
+                        report_df.insert(1, "missing_fields", missing_details)
+
                     report_df.to_csv(
                         os.path.join(UPLOAD_FOLDER, filename),
                         index=False
                     )
-
                 save_category_report(
-                    missing_name_mask | missing_id_mask |
-                    missing_email_mask | missing_phone_mask,
-                    "missing_fields.csv"
-                )
-
-                save_category_report(
-                    invalid_email_mask,
-                    "invalid_email.csv"
-                )
-
-                save_category_report(
-                    invalid_phone_mask,
-                    "invalid_phone.csv"
-                )
+    missing_name_mask | missing_id_mask |
+    missing_email_mask | missing_phone_mask |
+    missing_status_mask,
+    "missing_fields.csv",
+    include_missing_details=True
+)
                 save_category_report(
                     invalid_date_mask | invalid_status_mask | missing_status_mask,
                     "invalid_date_status.csv"
